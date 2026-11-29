@@ -238,7 +238,7 @@ def render_plan(lvl, risk, current_coins, cfgv):
         {"1時間あたり期待値": [rows[0]["rate_before_h"]] + [r["rate_after_h"] for r in rows]},
         index=[t0 / 60] + [r["t_min"] / 60 for r in rows])
     chart = chart[~chart.index.duplicated(keep="last")]
-    chart.index.name = "Day1 0:00 からの経過時間(h)"
+    chart.index.name = "Day1 0時からの経過時間(h)"
     st.markdown("#### 1時間あたり期待値の推移")
     st.line_chart(chart)
 
