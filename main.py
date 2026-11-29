@@ -351,24 +351,38 @@ def main():
     part_choice = st.selectbox("次に上げたい部品（現状評価タブ用）", options=part_options,
                                format_func=display_name)
 
-    if not st.button("計算する", type="primary"):
-        return
-
     cfgv = {
         "origin": "start" if origin_label.startswith("イベント") else "now",
         "mode": "target" if mode_label.startswith("目標") else "deadline",
         "target_upgrades": int(target_upgrades), "late": int(late),
         "now_day": int(now_day), "now_h": int(now_h), "now_m": int(now_m),
         "paid": (float(paid[0]), float(paid[1]), float(paid[2])),
-        "fs": int(fs), "fe": int(fe), "beam": beam, "scenarios": [(float(a), float(b), float(c)) for a, b, c in scenarios],
+        "fs": int(fs), "fe": int(fe), "beam": beam,
+        "scenarios": [(float(a), float(b), float(c)) for a, b, c in scenarios],
     }
+
     tab1, tab2, tab3 = st.tabs(["現状評価", "長期プラン", "課金比較"])
     with tab1:
-        render_current(lvl_inputs, risk, part_choice, int(now_coins))
+        if st.button("評価する", key="go1", type="primary"):
+            st.session_state["shown"] = "cur"
+        if st.session_state.get("shown") == "cur":
+            render_current(lvl_inputs, risk, part_choice, int(now_coins))
+        else:
+            st.info("上の条件を入れて、「評価する」を押してください。")
     with tab2:
-        render_plan(lvl_inputs, risk, int(now_coins), cfgv)
+        if st.button("計算する", key="go2", type="primary"):
+            st.session_state["shown"] = "plan"
+        if st.session_state.get("shown") == "plan":
+            render_plan(lvl_inputs, risk, int(now_coins), cfgv)
+        else:
+            st.info("上の条件を入れて、「計算する」を押してください。")
     with tab3:
-        render_compare(lvl_inputs, risk, int(now_coins), cfgv)
+        if st.button("比較する", key="go3", type="primary"):
+            st.session_state["shown"] = "cmp"
+        if st.session_state.get("shown") == "cmp":
+            render_compare(lvl_inputs, risk, int(now_coins), cfgv)
+        else:
+            st.info("上の条件とシナリオを入れて、「比較する」を押してください。")
 
 
 if __name__ == "__main__":
